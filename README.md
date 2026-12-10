@@ -1,0 +1,22 @@
+# Bazaro-JO Mobile App
+
+Modern, responsive iOS & Android shopping application for **Bazaro-JO**, built with **Expo React Native (SDK 58)**, **Expo Router**, **TanStack Query**, **Zustand**, and **FlashList**.
+
+## Features
+
+- **Amazon & SHEIN-Inspired UX:** Sticky search bar, 2-column dense product grids (`@shopify/flash-list`), split-pane category browser, swipeable PDP gallery, variant picker, and sticky Add-to-Cart / Buy-Now bar.
+- **Bazaro-JO Brand System:** Teal (`#0E8984`) & Gold (`#B68F55`) palette with Light/Dark/System theme support and JOD 3-decimal tabular pricing.
+- **Full Backend Integration:** Connected to `/api` endpoints for home feeds, catalog filtering, debounced search, shops, wishlist, reviews, auth (JWT + OTP), coupon validation, and checkout (COD / Stripe / PayPal).
+
+## Getting Started
+
+1. Copy environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+2. Set `EXPO_PUBLIC_API_URL` in `.env` to your Bazaro backend `/api` URL.
+3. Install dependencies and start Expo:
+   ```bash
+   npm install
+   npx expo start
+   ```
