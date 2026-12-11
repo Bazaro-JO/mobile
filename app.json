@@ -52,6 +52,12 @@
         "projectId": "a163ba0f-d537-4b03-aac9-314e3683528b"
       }
     },
-    "owner": "hassan_al_anzarouti"
+    "owner": "hassan_al_anzarouti",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a163ba0f-d537-4b03-aac9-314e3683528b"
+    }
   }
 }

@@ -7,6 +7,7 @@ Modern, responsive iOS & Android shopping application for **Bazaro-JO**, built w
 - **Amazon & SHEIN-Inspired UX:** Sticky search bar, 2-column dense product grids (`@shopify/flash-list`), split-pane category browser, swipeable PDP gallery, variant picker, and sticky Add-to-Cart / Buy-Now bar.
 - **Bazaro-JO Brand System:** Teal (`#0E8984`) & Gold (`#B68F55`) palette with Light/Dark/System theme support and JOD 3-decimal tabular pricing.
 - **Full Backend Integration:** Connected to `/api` endpoints for home feeds, catalog filtering, debounced search, shops, wishlist, reviews, auth (JWT + OTP), coupon validation, and checkout (COD / Stripe / PayPal).
+- **OTA Updates & CI/CD:** Configured with `expo-updates` and GitHub Actions (`.github/workflows/ota-update.yml`).
 
 ## Getting Started
 
@@ -20,3 +21,10 @@ Modern, responsive iOS & Android shopping application for **Bazaro-JO**, built w
    npm install
    npx expo start
    ```
+
+## Automated OTA Updates (GitHub Actions)
+
+Every push to `main` automatically publishes an OTA update to the `preview` channel via [`.github/workflows/ota-update.yml`](.github/workflows/ota-update.yml). You can also trigger it manually from the **Actions** tab to target `preview`, `production`, or `development`.
+
+Add the following secret in **GitHub Repository → Settings → Secrets and variables → Actions**:
+- `EXPO_TOKEN`: Your Expo Access Token from `expo.dev`.
