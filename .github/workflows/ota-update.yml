@@ -53,4 +53,4 @@ jobs:
         run: |
           CHANNEL="${{ github.event.inputs.channel || 'preview' }}"
           MESSAGE="${{ github.event.inputs.message || github.event.head_commit.message }}"
-          eas update --channel "$CHANNEL" --message "$MESSAGE" --non-interactive
+          eas update --channel "$CHANNEL" --environment "$CHANNEL" --message "$MESSAGE" --non-interactive
