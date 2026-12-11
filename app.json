@@ -8,9 +8,11 @@
     "scheme": "bazaro",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "jo.bazaro.mobile"
     },
     "android": {
+      "package": "jo.bazaro.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
