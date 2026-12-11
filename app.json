@@ -41,6 +41,17 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a163ba0f-d537-4b03-aac9-314e3683528b"
+      }
+    },
+    "owner": "hassan_al_anzarouti"
   }
 }
