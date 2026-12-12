@@ -28,6 +28,7 @@ jobs:
   publish-ota:
     name: Publish Expo OTA Update
     runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.channel == 'production' && 'production' || 'development' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -49,6 +50,7 @@ jobs:
 
       - name: Publish OTA update
         env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://bazaro-api.onrender.com/api' }}
         run: |
           CHANNEL="${{ github.event.inputs.channel || 'preview' }}"

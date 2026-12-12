@@ -26,5 +26,4 @@ Modern, responsive iOS & Android shopping application for **Bazaro-JO**, built w
 
 Every push to `main` automatically publishes an OTA update to the `preview` channel via [`.github/workflows/ota-update.yml`](.github/workflows/ota-update.yml). You can also trigger it manually from the **Actions** tab to target `preview`, `production`, or `development`.
 
-Add the following secret in **GitHub Repository → Settings → Secrets and variables → Actions**:
-- `EXPO_TOKEN`: Your Expo Access Token from `expo.dev`.
+Add `EXPO_TOKEN` (your Expo Access Token from `expo.dev`) in **GitHub Repository → Settings → Environments** under both `development` (used for `preview`/`development` OTAs) and `production` (used for `production` OTAs).
