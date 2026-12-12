@@ -1,6 +1,8 @@
+import { MarketText as Text } from './MarketText';
+import { useCopy } from '../i18n/useCopy';
 import { ChevronRight } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../theme/useTheme';
 
 interface Props {
@@ -11,6 +13,7 @@ interface Props {
 
 export function SectionHeader({ title, subtitle, onSeeAll }: Props) {
   const theme = useTheme();
+  const t = useCopy();
 
   return (
     <View style={styles.row}>
@@ -22,7 +25,7 @@ export function SectionHeader({ title, subtitle, onSeeAll }: Props) {
       </View>
       {onSeeAll && (
         <Pressable onPress={onSeeAll} style={styles.seeAllBtn} hitSlop={8}>
-          <Text style={[styles.seeAllText, { color: theme.primary }]}>See all</Text>
+          <Text style={[styles.seeAllText, { color: theme.primary }]}>{t("See all")}</Text>
           <ChevronRight size={15} color={theme.primary} />
         </Pressable>
       )}

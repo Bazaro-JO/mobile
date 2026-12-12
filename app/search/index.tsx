@@ -1,3 +1,5 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ArrowLeft, Clock, Search, X } from 'lucide-react-native';
@@ -6,7 +8,6 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -20,6 +21,7 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function SearchScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const { recentSearches, addRecentSearch, clearRecentSearches } = useSettingsStore();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Product[]>([]);
@@ -28,27 +30,26 @@ export default function SearchScreen() {
 
   useEffect(() => {
     const clean = query.trim();
-    if (!clean) {
-      setResults([]);
-      setSearched(false);
-      return;
-    }
-
+    if (!clean) return;
+    let active = true;
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
         const data = await catalogApi.searchProducts({ query: clean });
+        if (!active) return;
         setResults(data);
         setSearched(true);
         addRecentSearch(clean);
       } catch {
+        if (!active) return;
+        setSearched(true);
         setResults([]);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }, 320);
 
-    return () => clearTimeout(timer);
+    return () => {active = false; clearTimeout(timer);};
   }, [query, addRecentSearch]);
 
   return (
@@ -70,7 +71,7 @@ export default function SearchScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search products, SKU, brands..."
+            placeholder={t("Search products, SKU, brands...")}
             placeholderTextColor={theme.textMuted}
             autoFocus
             returnKeyType="search"
@@ -87,14 +88,10 @@ export default function SearchScreen() {
       {!query.trim() ? (
         <View style={styles.recentWrap}>
           <View style={styles.recentHeader}>
-            <Text style={[styles.recentTitle, { color: theme.text }]}>
-              Recent Searches
-            </Text>
+            <Text style={[styles.recentTitle, { color: theme.text }]}>{t("Recent Searches")}</Text>
             {recentSearches.length > 0 && (
               <Pressable onPress={clearRecentSearches}>
-                <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>
-                  Clear
-                </Text>
+                <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>{t("Clear")}</Text>
               </Pressable>
             )}
           </View>
@@ -120,8 +117,8 @@ export default function SearchScreen() {
         </View>
       ) : searched && results.length === 0 ? (
         <EmptyState
-          title="No matching products"
-          description={`We couldn't find anything for "${query}". Try another keyword.`}
+          title={t("No matching products")}
+          description={t('Try another search')}
           icon={<Search size={36} color={theme.textMuted} />}
         />
       ) : (

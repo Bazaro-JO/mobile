@@ -31,6 +31,13 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bazaro-api.onrender.com/api"
       }
+    },
+    "iphone-preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://bazaro-api.onrender.com/api"
+      }
     }
   },
   "submit": {

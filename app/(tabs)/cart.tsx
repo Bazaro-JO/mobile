@@ -1,3 +1,7 @@
+import { LanguageSwitch } from '../../src/components/LanguageSwitch';
+import { useMoney } from '../../src/i18n/useMoney';
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -8,7 +12,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -18,10 +21,11 @@ import { EmptyState } from '../../src/components/EmptyState';
 import { getCartTotals, useCartStore } from '../../src/store/useCartStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatMoney } from '../../src/utils/currency';
 
 export default function CartScreen() {
   const theme = useTheme();
+  const t = useCopy();
+  const formatMoney = useMoney();
   const currency = useSettingsStore((s) => s.currency);
   const rate = useSettingsStore((s) => s.rate);
   const {
@@ -53,7 +57,7 @@ export default function CartScreen() {
       applyCoupon(res.code || clean, res.discount, res.type || 'percent');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err: any) {
-      Alert.alert('Invalid Coupon', err?.message || 'Could not apply coupon code.');
+      Alert.alert(t("Invalid Coupon"), err?.message || t("Could not apply coupon code."));
     } finally {
       setApplying(false);
     }
@@ -66,24 +70,27 @@ export default function CartScreen() {
     >
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <Text style={[styles.headerTitle, { color: theme.text }]}>
-          Shopping Cart ({itemCount})
-        </Text>
+          {t("Basket")} ({itemCount})
+        </Text><View style={{flex:1}}/><LanguageSwitch/>
       </View>
 
       {items.length === 0 ? (
         <View style={styles.emptyWrap}>
           <EmptyState
-            title="Your cart is empty"
-            description="Explore flash deals, electronics, fashion, and local Jordanian shops."
+            title={t("Your cart is empty")}
+            description={t("Explore flash deals, electronics, fashion, and local Jordanian shops.")}
             icon={<ShoppingBag size={42} color={theme.primary} />}
-            actionLabel="Start Shopping"
+            actionLabel={t("Start Shopping")}
             onAction={() => router.push('/(tabs)')}
           />
         </View>
       ) : (
         <>
           <ScrollView contentContainerStyle={styles.scrollContent}>
-            {items.map((item) => {
+            {Array.from(new Set(items.map(item => item.shopName))).map(shopName => (
+              <View key={shopName} style={{gap:8}}>
+                <Text style={{color:theme.text,fontWeight:'700'}}>{shopName}</Text>
+                {items.filter(item => item.shopName === shopName).map((item) => {
               const unitPrice =
                 item.salePrice && item.salePrice < item.price ? item.salePrice : item.price;
               return (
@@ -110,9 +117,6 @@ export default function CartScreen() {
                   </Pressable>
 
                   <View style={styles.itemInfo}>
-                    <Text style={[styles.shopText, { color: theme.textMuted }]}>
-                      {item.shopName}
-                    </Text>
                     <Text
                       style={[styles.itemName, { color: theme.text }]}
                       numberOfLines={2}
@@ -164,7 +168,9 @@ export default function CartScreen() {
                   </View>
                 </View>
               );
-            })}
+                })}
+              </View>
+            ))}
 
             {/* Coupon Box */}
             <View
@@ -177,7 +183,7 @@ export default function CartScreen() {
               <TextInput
                 value={codeInput}
                 onChangeText={setCodeInput}
-                placeholder="Enter promo code"
+                placeholder={t("Enter promo code")}
                 placeholderTextColor={theme.textMuted}
                 autoCapitalize="characters"
                 style={[styles.couponInput, { color: theme.text }]}
@@ -190,7 +196,7 @@ export default function CartScreen() {
                   }}
                   style={[styles.couponBtn, { backgroundColor: theme.surfaceMuted }]}
                 >
-                  <Text style={[styles.couponBtnText, { color: theme.text }]}>Remove</Text>
+                  <Text style={[styles.couponBtnText, { color: theme.text }]}>{t("Remove")}</Text>
                 </Pressable>
               ) : (
                 <Pressable
@@ -199,7 +205,7 @@ export default function CartScreen() {
                   style={[styles.couponBtn, { backgroundColor: theme.secondary }]}
                 >
                   <Text style={[styles.couponBtnText, { color: '#FFFFFF' }]}>
-                    {applying ? '...' : 'Apply'}
+                    {applying ? '...' : t("Apply")}
                   </Text>
                 </Pressable>
               )}
@@ -213,7 +219,7 @@ export default function CartScreen() {
               ]}
             >
               <View style={styles.sumRow}>
-                <Text style={[styles.sumLabel, { color: theme.textMuted }]}>Subtotal</Text>
+                <Text style={[styles.sumLabel, { color: theme.textMuted }]}>{t("Subtotal")}</Text>
                 <Text style={[styles.sumVal, { color: theme.text }]}>
                   {formatMoney(subtotal, currency, rate)}
                 </Text>
@@ -221,7 +227,7 @@ export default function CartScreen() {
               {discountAmount > 0 && (
                 <View style={styles.sumRow}>
                   <Text style={[styles.sumLabel, { color: theme.success }]}>
-                    Coupon ({couponCode})
+                    {t("Coupon")} ({couponCode})
                   </Text>
                   <Text style={[styles.sumVal, { color: theme.success }]}>
                     -{formatMoney(discountAmount, currency, rate)}
@@ -229,11 +235,9 @@ export default function CartScreen() {
                 </View>
               )}
               <View style={styles.sumRow}>
-                <Text style={[styles.sumLabel, { color: theme.textMuted }]}>
-                  Shipping (Free over 50 JOD)
-                </Text>
+                <Text style={[styles.sumLabel, { color: theme.textMuted }]}>{t("Shipping (Free over 50 JOD)")}</Text>
                 <Text style={[styles.sumVal, { color: theme.text }]}>
-                  {shipping === 0 ? 'FREE' : formatMoney(shipping, currency, rate)}
+                  {shipping === 0 ? t("FREE") : formatMoney(shipping, currency, rate)}
                 </Text>
               </View>
             </View>
@@ -247,7 +251,7 @@ export default function CartScreen() {
             ]}
           >
             <View>
-              <Text style={[styles.totalLabel, { color: theme.textMuted }]}>Total</Text>
+              <Text style={[styles.totalLabel, { color: theme.textMuted }]}>{t("Total")}</Text>
               <Text style={[styles.totalVal, { color: theme.primary }]}>
                 {formatMoney(total, currency, rate)}
               </Text>
@@ -256,7 +260,7 @@ export default function CartScreen() {
               onPress={() => router.push('/checkout')}
               style={[styles.checkoutBtn, { backgroundColor: theme.primary }]}
             >
-              <Text style={styles.checkoutText}>Proceed to Checkout</Text>
+              <Text style={styles.checkoutText}>{t("Proceed to Checkout")}</Text>
             </Pressable>
           </View>
         </>
@@ -268,6 +272,7 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: {
+    flexDirection: "row", alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,

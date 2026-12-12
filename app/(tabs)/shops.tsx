@@ -1,10 +1,12 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { BadgeCheck, Star, Store } from 'lucide-react-native';
+import { Star, Store } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { shopApi } from '../../src/api/endpoints';
 import type { Shop } from '../../src/api/types';
@@ -14,6 +16,7 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function ShopsScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['shops', 'list'],
     queryFn: () => shopApi.getShops(1, 30),
@@ -28,10 +31,8 @@ export default function ShopsScreen() {
     >
       <SearchHeader />
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>Verified Shops</Text>
-        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
-          Explore independent brands & sellers on Bazaro-JO
-        </Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t("Verified Shops")}</Text>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>{t("Explore independent brands & sellers on Bazaro-JO")}</Text>
       </View>
 
       {isLoading ? (
@@ -40,10 +41,10 @@ export default function ShopsScreen() {
         </View>
       ) : shops.length === 0 ? (
         <EmptyState
-          title="No shops available"
-          description="Check back soon for verified Bazaro-JO storefronts."
+          title={t("No shops available")}
+          description={t("Check back soon for verified Bazaro-JO storefronts.")}
           icon={<Store size={36} color={theme.primary} />}
-          actionLabel="Retry"
+          actionLabel={t("Retry")}
           onAction={refetch}
         />
       ) : (
@@ -91,19 +92,19 @@ export default function ShopsScreen() {
                     <Text style={[styles.shopName, { color: theme.text }]} numberOfLines={1}>
                       {shopName}
                     </Text>
-                    <BadgeCheck size={15} color={theme.primary} />
+
                   </View>
                   <Text style={[styles.desc, { color: theme.textMuted }]} numberOfLines={2}>
-                    {item.description || 'Curated products with fast delivery across Jordan.'}
+                    {item.description}
                   </Text>
                 </View>
 
-                <View style={styles.ratingBox}>
+                {item?.rating != null && <View style={styles.ratingBox}>
                   <Star size={14} color={theme.secondary} fill={theme.secondary} />
                   <Text style={[styles.ratingVal, { color: theme.text }]}>
-                    {(item.rating ?? 4.8).toFixed(1)}
+                    {item.rating.toFixed(1)}
                   </Text>
-                </View>
+                </View>}
               </Pressable>
             );
           }}

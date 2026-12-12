@@ -4,9 +4,9 @@ Modern, responsive iOS & Android shopping application for **Bazaro-JO**, built w
 
 ## Features
 
-- **Amazon & SHEIN-Inspired UX:** Sticky search bar, 2-column dense product grids (`@shopify/flash-list`), split-pane category browser, swipeable PDP gallery, variant picker, and sticky Add-to-Cart / Buy-Now bar.
+- **Amazon & SHEIN-Inspired UX:** Floating five-tab navigation, English and Arabic shopping screens, search bar, 2-column dense product grids (`@shopify/flash-list`), split-pane category browser, swipeable PDP gallery, variant picker, and sticky Add-to-Cart / Buy-Now bar.
 - **Bazaro-JO Brand System:** Teal (`#0E8984`) & Gold (`#B68F55`) palette with Light/Dark/System theme support and JOD 3-decimal tabular pricing.
-- **Full Backend Integration:** Connected to `/api` endpoints for home feeds, catalog filtering, debounced search, shops, wishlist, reviews, auth (JWT + OTP), coupon validation, and checkout (COD / Stripe / PayPal).
+- **Full Backend Integration:** Connected to `/api` endpoints for home feeds, catalog filtering, debounced search, shops, wishlist, reviews, auth (JWT + OTP), coupon validation, and cash-on-delivery checkout.
 - **OTA Updates & CI/CD:** Configured with `expo-updates` and GitHub Actions (`.github/workflows/ota-update.yml`).
 
 ## Getting Started

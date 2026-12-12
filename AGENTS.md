@@ -39,3 +39,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Graphify
+
+Before changing a shopper flow, trace the affected Expo route, shared component, store and API adapter in Bazaro-JO/mobile. Check its visual counterpart in Bazaro-JO/frontend and the response or mutation in Bazaro-JO/backend. Compare each graph's commit with that repository's checkout and read source for missing or stale edges. Update the flow tree in the design plan when dependencies move. After indexing, confirm the changed paths resolve at the new commit.

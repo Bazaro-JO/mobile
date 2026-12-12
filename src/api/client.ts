@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios';
+import { create, AxiosError } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
 export const TOKEN_STORAGE_KEY = 'bazaro_auth_token';
@@ -16,7 +16,7 @@ export function registerUnauthorizedHandler(cb: () => void) {
   onUnauthorizedCallback = cb;
 }
 
-export const apiClient = axios.create({
+export const apiClient = create({
   baseURL: BASE_URL,
   timeout: 15000,
   headers: {

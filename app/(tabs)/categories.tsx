@@ -1,14 +1,15 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,18 +20,13 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function CategoriesScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const { data: categories = [], isLoading } = useQuery({
     queryKey: ['categories', 'all'],
     queryFn: catalogApi.getAllCategories,
   });
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (categories.length > 0 && !selectedId) {
-      setSelectedId(categories[0]._id);
-    }
-  }, [categories, selectedId]);
 
   const activeCategory: Category | undefined =
     categories.find((c) => c._id === selectedId) || categories[0];
@@ -115,9 +111,7 @@ export default function CategoriesScreen() {
                     <Text style={[styles.catTitle, { color: theme.text }]}>
                       {activeCategory.name}
                     </Text>
-                    <Text style={[styles.catSub, { color: theme.primary }]}>
-                      Browse all products
-                    </Text>
+                    <Text style={[styles.catSub, { color: theme.primary }]}>{t("Browse all products")}</Text>
                   </View>
                   <ChevronRight size={18} color={theme.primary} />
                 </Pressable>
@@ -142,7 +136,7 @@ export default function CategoriesScreen() {
                           {sub.name}
                         </Text>
                         <Text style={[styles.seeAll, { color: theme.primary }]}>
-                          View ›
+                          {t("See all")}
                         </Text>
                       </Pressable>
 
@@ -244,7 +238,7 @@ export default function CategoriesScreen() {
                               style={[styles.childName, { color: theme.text }]}
                               numberOfLines={2}
                             >
-                              Shop {sub.name}
+                              {sub.name}
                             </Text>
                           </Pressable>
                         )}
@@ -253,7 +247,7 @@ export default function CategoriesScreen() {
                   ))
                 ) : (
                   <Text style={{ color: theme.textMuted, fontSize: 13, marginTop: 12 }}>
-                    Tap above to browse all products in {activeCategory.name}.
+                    {t("Browse all products")}
                   </Text>
                 )}
               </>

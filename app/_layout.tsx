@@ -3,6 +3,8 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import { useSettingsStore } from '../src/store/useSettingsStore';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -28,6 +30,9 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
+    Figtree: require('../assets/fonts/Figtree-Regular.ttf'),
+    FigtreeBold: require('../assets/fonts/Figtree-Bold.ttf'),
+    Cairo: require('../assets/fonts/Cairo.ttf'),
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
   const hydrateAuth = useAuthStore((s) => s.hydrate);
@@ -61,6 +66,13 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const theme = useTheme();
+  const direction = useSettingsStore((s) => s.direction);
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = direction === 'rtl' ? 'ar' : 'en';
+      document.documentElement.dir = direction;
+    }
+  }, [direction]);
   const navTheme = {
     ...(theme.isDark ? DarkTheme : DefaultTheme),
     colors: {
@@ -74,23 +86,22 @@ function RootLayoutNav() {
   };
 
   return (
-    <ThemeProvider value={navTheme}>
-      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="search/index" options={{ animation: 'fade' }} />
-        <Stack.Screen name="products/index" />
-        <Stack.Screen name="product/[slug]" />
-        <Stack.Screen name="shop/[slug]" />
-        <Stack.Screen name="checkout/index" />
-        <Stack.Screen name="orders/index" />
-        <Stack.Screen name="orders/[id]" />
-        <Stack.Screen name="wishlist/index" />
-        <Stack.Screen
-          name="(auth)"
-          options={{ presentation: 'modal', headerShown: false }}
-        />
-      </Stack>
-    </ThemeProvider>
+    <View style={{ flex: 1, direction }}>
+      <ThemeProvider value={navTheme}>
+        <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="search/index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="products/index" />
+          <Stack.Screen name="product/[slug]" />
+          <Stack.Screen name="shop/[slug]" />
+          <Stack.Screen name="checkout/index" />
+          <Stack.Screen name="orders/index" />
+          <Stack.Screen name="orders/[id]" />
+          <Stack.Screen name="wishlist/index" />
+          <Stack.Screen name="(auth)" options={{ presentation: 'modal', headerShown: false }} />
+        </Stack>
+      </ThemeProvider>
+    </View>
   );
 }

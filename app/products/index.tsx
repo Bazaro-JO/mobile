@@ -1,3 +1,5 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { FlashList } from '@shopify/flash-list';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,7 +10,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +22,7 @@ type SortKey = 'newest' | 'top' | 'price_asc' | 'price_desc';
 
 export default function ProductsScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const params = useLocalSearchParams<{
     category?: string;
     subcategory?: string;
@@ -67,11 +69,11 @@ export default function ProductsScreen() {
     [data]
   );
 
-  const sortOptions: Array<{ key: SortKey; label: string }> = [
-    { key: 'newest', label: 'Newest' },
-    { key: 'top', label: 'Top Rated' },
-    { key: 'price_asc', label: 'Price: Low → High' },
-    { key: 'price_desc', label: 'Price: High → Low' },
+  const sortOptions: { key: SortKey; label: string }[] = [
+    { key: 'newest', label: t("Newest") },
+    { key: 'top', label: t("Top Rated") },
+    { key: 'price_asc', label: t("Price: Low \u2192 High") },
+    { key: 'price_desc', label: t("Price: High \u2192 Low") },
   ];
 
   return (
@@ -84,7 +86,7 @@ export default function ProductsScreen() {
           <ArrowLeft size={22} color={theme.text} />
         </Pressable>
         <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
-          {params.title || 'All Products'}
+          {params.title || t("All Products")}
         </Text>
       </View>
 
@@ -125,9 +127,9 @@ export default function ProductsScreen() {
         </View>
       ) : products.length === 0 ? (
         <EmptyState
-          title="No products found"
-          description="Try clearing filters or browsing another category."
-          actionLabel="Refresh"
+          title={t("No products found")}
+          description={t("Try clearing filters or browsing another category.")}
+          actionLabel={t("Refresh")}
           onAction={refetch}
         />
       ) : (

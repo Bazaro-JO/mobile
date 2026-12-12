@@ -1,18 +1,22 @@
+import { useMoney } from '../../src/i18n/useMoney';
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { ArrowLeft, Package } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { userApi } from '../../src/api/endpoints';
 import type { Order } from '../../src/api/types';
 import { EmptyState } from '../../src/components/EmptyState';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatMoney } from '../../src/utils/currency';
 
 export default function OrdersScreen() {
   const theme = useTheme();
+  const t = useCopy();
+  const formatMoney = useMoney();
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['orders', 'history'],
     queryFn: () => userApi.getOrders(1, 25),
@@ -29,7 +33,7 @@ export default function OrdersScreen() {
         <Pressable onPress={() => router.back()} hitSlop={8}>
           <ArrowLeft size={22} color={theme.text} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>My Orders</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>{t("My Orders")}</Text>
       </View>
 
       {isLoading ? (
@@ -38,10 +42,10 @@ export default function OrdersScreen() {
         </View>
       ) : orders.length === 0 ? (
         <EmptyState
-          title="No orders yet"
-          description="Your completed Bazaro-JO orders will appear here."
+          title={t("No orders yet")}
+          description={t("Your completed Bazaro-JO orders will appear here.")}
           icon={<Package size={38} color={theme.primary} />}
-          actionLabel="Browse Products"
+          actionLabel={t("Browse Products")}
           onAction={() => router.replace('/(tabs)')}
         />
       ) : (
