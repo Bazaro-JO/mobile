@@ -18,7 +18,7 @@ import {
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Dimensions,
+  useWindowDimensions,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -35,9 +35,9 @@ import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useTheme } from '../../src/theme/useTheme';
 import { calcDiscountPercent } from '../../src/utils/currency';
 
-const { width } = Dimensions.get('window');
 
 export default function ProductDetailScreen() {
+  const { width } = useWindowDimensions();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const theme = useTheme();
   const t = useCopy();

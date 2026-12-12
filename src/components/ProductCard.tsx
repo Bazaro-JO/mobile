@@ -271,14 +271,17 @@ const styles = StyleSheet.create({
   },
   priceCol: {
     flex: 1,
+    minWidth: 0,
   },
   price: {
     fontSize: 14,
+    lineHeight: 24,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   oldPrice: {
     fontSize: 11,
+    lineHeight: 20,
     textDecorationLine: 'line-through',
     fontVariant: ['tabular-nums'],
   },

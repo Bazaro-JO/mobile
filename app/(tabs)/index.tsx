@@ -3,6 +3,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { LayoutGrid } from 'lucide-react-native';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { catalogApi, homeApi } from '../../src/api/endpoints';
@@ -76,16 +77,17 @@ export default function HomeScreen() {
                   }
                   style={{ width: 72, alignItems: 'center', gap: 5 }}
                 >
-                  <Image
-                    source={c.cover?.url}
-                    contentFit="cover"
-                    style={{
-                      width: 68,
-                      height: 52,
-                      borderRadius: 9,
-                      backgroundColor: theme.surfaceMuted,
-                    }}
-                  />
+                  {c.cover?.url ? (
+                    <Image
+                      source={c.cover.url}
+                      contentFit="cover"
+                      style={{ width: 68, height: 52, borderRadius: 9, backgroundColor: theme.surfaceMuted }}
+                    />
+                  ) : (
+                    <View style={{ width: 68, height: 52, borderRadius: 9, backgroundColor: theme.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+                      <LayoutGrid color={theme.primary} size={22} />
+                    </View>
+                  )}
                   <Text
                     numberOfLines={2}
                     style={{ color: theme.text, fontSize: 12, textAlign: 'center' }}
