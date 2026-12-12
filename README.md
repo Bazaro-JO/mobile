@@ -34,4 +34,4 @@ EAS development, preview and iphone-preview builds use the EAS **development** e
 
 Set `EXPO_PUBLIC_API_URL` as a plaintext project variable in EAS for each environment. Use `https://bazaro-api.onrender.com/api` for development. Set the production variable to the production API URL before building or publishing production. This URL is embedded in the app and must not contain credentials.
 
-For local development, copy `.env.example` to `.env`. The app requires an API URL and does not fall back to localhost.
+For local development, copy `.env.example` to `.env`. Local development falls back to localhost when no API URL is set. Builds and updates require the selected EAS environment to provide an API URL.

@@ -39,7 +39,7 @@ export default function CategoriesScreen() {
         category: category.slug,
         ...(sub ? { subcategory: sub.slug } : {}),
         ...(child ? { childcategory: child.slug } : {}),
-        title: child?.name || sub?.name || nameOf(category),
+        title: rtl && (child || sub) ? 'المنتجات' : child?.name || sub?.name || nameOf(category),
       },
     });
   };
