@@ -3,7 +3,11 @@ import * as SecureStore from 'expo-secure-store';
 
 export const TOKEN_STORAGE_KEY = 'bazaro_auth_token';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || (__DEV__ ? 'http://localhost:8000/api' : undefined);
+
+if (!BASE_URL) {
+  throw new Error('EXPO_PUBLIC_API_URL is required. Configure it for the selected EAS environment.');
+}
 
 let memoryToken: string | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;

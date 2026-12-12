@@ -1,259 +1,122 @@
-import { MarketText as Text } from '../../src/components/MarketText';
-import { useCopy } from '../../src/i18n/useCopy';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, LayoutGrid } from 'lucide-react-native';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { catalogApi } from '../../src/api/endpoints';
-import type { Category } from '../../src/api/types';
+import type { Category, ChildCategory, SubCategory } from '../../src/api/types';
+import { MarketText as Text } from '../../src/components/MarketText';
 import { SearchHeader } from '../../src/components/SearchHeader';
+import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useTheme } from '../../src/theme/useTheme';
+
+const arabicDepartments: Record<string, string> = {
+  'electronics-gaming': 'الإلكترونيات والألعاب',
+  'fashion-streetwear': 'الأزياء',
+  'dead-sea-beauty': 'العناية والجمال',
+  'coffee-roasteries': 'القهوة والمحامص',
+  'home-crafts-decor': 'المنزل والحرف',
+  'arabic-sweets-gifts': 'الحلويات والهدايا',
+};
 
 export default function CategoriesScreen() {
   const theme = useTheme();
-  const t = useCopy();
-  const { data: categories = [], isLoading } = useQuery({
+  const rtl = useSettingsStore((s) => s.direction === 'rtl');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { data: categories = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['categories', 'all'],
     queryFn: catalogApi.getAllCategories,
   });
-
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const activeCategory: Category | undefined =
-    categories.find((c) => c._id === selectedId) || categories[0];
+  const active = categories.find((category) => category._id === selectedId) || categories[0];
+  const nameOf = (category: Category) =>
+    rtl ? arabicDepartments[category.slug] || category.name : category.name;
+  const browse = (category: Category, sub?: SubCategory, child?: ChildCategory) => {
+    router.push({
+      pathname: '/products',
+      params: {
+        category: category.slug,
+        ...(sub ? { subcategory: sub.slug } : {}),
+        ...(child ? { childcategory: child.slug } : {}),
+        title: rtl && (child || sub) ? 'المنتجات' : child?.name || sub?.name || nameOf(category),
+      },
+    });
+  };
+  const Arrow = rtl ? ArrowLeft : ArrowRight;
 
   return (
-    <SafeAreaView
-      edges={['top']}
-      style={[styles.safe, { backgroundColor: theme.background }]}
-    >
+    <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
       <SearchHeader />
-
       {isLoading ? (
+        <View style={styles.center}><ActivityIndicator color={theme.primary} size="large" /></View>
+      ) : isError ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={theme.primary} />
+          <Text style={{ color: theme.text }}>{rtl ? 'تعذر تحميل الأقسام' : 'Could not load categories'}</Text>
+          <Pressable onPress={() => refetch()} style={[styles.retry, { backgroundColor: theme.primary }]}>
+            <Text style={{ color: '#fff', fontWeight: '700' }}>{rtl ? 'إعادة المحاولة' : 'Try again'}</Text>
+          </Pressable>
         </View>
+      ) : !active ? (
+        <View style={styles.center}><Text style={{ color: theme.textMuted }}>{rtl ? 'لا توجد أقسام حالياً' : 'No categories available'}</Text></View>
       ) : (
-        <View style={styles.splitContainer}>
-          {/* Left Vertical Category Rail */}
-          <ScrollView
-            style={[
-              styles.leftRail,
-              {
-                backgroundColor: theme.surfaceMuted,
-                borderRightColor: theme.border,
-              },
-            ]}
-            showsVerticalScrollIndicator={false}
-          >
-            {categories.map((cat) => {
-              const active = cat._id === activeCategory?._id;
-              return (
-                <Pressable
-                  key={cat._id}
-                  onPress={() => setSelectedId(cat._id)}
-                  style={[
-                    styles.railItem,
-                    {
-                      backgroundColor: active ? theme.surface : 'transparent',
-                      borderLeftColor: active ? theme.primary : 'transparent',
-                      borderBottomColor: theme.border,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.railText,
-                      {
-                        color: active ? theme.primary : theme.textMuted,
-                        fontWeight: active ? '700' : '500',
-                      },
-                    ]}
-                    numberOfLines={2}
-                  >
-                    {cat.name}
-                  </Text>
+        <>
+          <View style={[styles.selector, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selectorContent}>
+              {categories.map((category) => {
+                const selected = category._id === active._id;
+                return (
+                  <Pressable key={category._id} accessibilityRole="button" accessibilityState={{ selected }}
+                    onPress={() => setSelectedId(category._id)}
+                    style={[styles.pill, { backgroundColor: selected ? theme.primary : theme.surfaceMuted }]}>
+                    <Text style={[styles.pillText, { color: selected ? '#fff' : theme.text }]}>{nameOf(category)}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+          <ScrollView key={active._id} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <Pressable onPress={() => browse(active)} style={[styles.hero, { backgroundColor: theme.primaryDark }]}>
+              {active.cover?.url ? <Image source={{ uri: active.cover.url }} contentFit="cover" style={StyleSheet.absoluteFill} /> : null}
+              <View style={styles.heroShade} />
+              <View style={styles.heroCopy}>
+                <Text style={styles.heroEyebrow}>{rtl ? 'تسوّق حسب القسم' : 'SHOP BY DEPARTMENT'}</Text>
+                <Text style={styles.heroTitle}>{nameOf(active)}</Text>
+                <View style={styles.heroAction}>
+                  <Text style={styles.heroActionText}>{rtl ? 'عرض كل المنتجات' : 'Shop all'}</Text>
+                  <Arrow color="#fff" size={17} />
+                </View>
+              </View>
+            </Pressable>
+            {(active.subCategories || []).map((sub) => (
+              <View key={sub._id} style={styles.section}>
+                <Pressable onPress={() => browse(active, sub)} style={styles.sectionHeading}>
+                  <Text style={[styles.sectionTitle, { color: theme.text }]}>{sub.name}</Text>
+                  <View style={styles.sectionLink}><Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>{rtl ? 'عرض الكل' : 'See all'}</Text><Arrow color={theme.primary} size={15} /></View>
                 </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          {/* Right Subcategory & Childcategory Grid */}
-          <ScrollView
-            style={styles.rightPane}
-            contentContainerStyle={styles.rightContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {activeCategory && (
-              <>
-                <Pressable
-                  onPress={() =>
-                    router.push({
-                      pathname: '/products',
-                      params: { category: activeCategory.slug, title: activeCategory.name },
-                    })
-                  }
-                  style={[
-                    styles.allCatBanner,
-                    { backgroundColor: theme.surface, borderColor: theme.border },
-                  ]}
-                >
-                  <View>
-                    <Text style={[styles.catTitle, { color: theme.text }]}>
-                      {activeCategory.name}
-                    </Text>
-                    <Text style={[styles.catSub, { color: theme.primary }]}>{t("Browse all products")}</Text>
-                  </View>
-                  <ChevronRight size={18} color={theme.primary} />
-                </Pressable>
-
-                {(activeCategory.subCategories || []).length > 0 ? (
-                  (activeCategory.subCategories || []).map((sub) => (
-                    <View key={sub._id} style={styles.subSection}>
-                      <Pressable
-                        onPress={() =>
-                          router.push({
-                            pathname: '/products',
-                            params: {
-                              category: activeCategory.slug,
-                              subcategory: sub.slug,
-                              title: sub.name,
-                            },
-                          })
-                        }
-                        style={styles.subHeader}
-                      >
-                        <Text style={[styles.subTitle, { color: theme.text }]}>
-                          {sub.name}
-                        </Text>
-                        <Text style={[styles.seeAll, { color: theme.primary }]}>
-                          {t("See all")}
-                        </Text>
+                {sub.childCategories?.length ? (
+                  <View style={styles.grid}>
+                    {sub.childCategories.map((child) => (
+                      <Pressable key={child._id} onPress={() => browse(active, sub, child)} style={styles.tile}>
+                        <View style={[styles.tileImage, { backgroundColor: theme.surfaceMuted }]}>
+                          {child.cover?.url ? <Image source={{ uri: child.cover.url }} contentFit="cover" style={StyleSheet.absoluteFill} /> : <LayoutGrid color={theme.primary} size={24} strokeWidth={1.5} />}
+                        </View>
+                        <Text style={[styles.tileLabel, { color: theme.text }]} numberOfLines={2}>{child.name}</Text>
                       </Pressable>
-
-                      <View style={styles.childGrid}>
-                        {(sub.childCategories || []).length > 0 ? (
-                          (sub.childCategories || []).map((child) => (
-                            <Pressable
-                              key={child._id}
-                              onPress={() =>
-                                router.push({
-                                  pathname: '/products',
-                                  params: {
-                                    category: activeCategory.slug,
-                                    subcategory: sub.slug,
-                                    childcategory: child.slug,
-                                    title: child.name,
-                                  },
-                                })
-                              }
-                              style={[
-                                styles.childCard,
-                                {
-                                  backgroundColor: theme.surface,
-                                  borderColor: theme.border,
-                                },
-                              ]}
-                            >
-                              <View
-                                style={[
-                                  styles.childImgWrap,
-                                  { backgroundColor: theme.surfaceMuted },
-                                ]}
-                              >
-                                {child.cover?.url ? (
-                                  <Image
-                                    source={{ uri: child.cover.url }}
-                                    style={styles.childImg}
-                                    contentFit="cover"
-                                  />
-                                ) : (
-                                  <Text
-                                    style={{
-                                      color: theme.primary,
-                                      fontWeight: '700',
-                                      fontSize: 13,
-                                    }}
-                                  >
-                                    {child.name.slice(0, 2).toUpperCase()}
-                                  </Text>
-                                )}
-                              </View>
-                              <Text
-                                style={[styles.childName, { color: theme.text }]}
-                                numberOfLines={2}
-                              >
-                                {child.name}
-                              </Text>
-                            </Pressable>
-                          ))
-                        ) : (
-                          <Pressable
-                            onPress={() =>
-                              router.push({
-                                pathname: '/products',
-                                params: {
-                                  category: activeCategory.slug,
-                                  subcategory: sub.slug,
-                                  title: sub.name,
-                                },
-                              })
-                            }
-                            style={[
-                              styles.childCard,
-                              {
-                                backgroundColor: theme.surface,
-                                borderColor: theme.border,
-                              },
-                            ]}
-                          >
-                            <View
-                              style={[
-                                styles.childImgWrap,
-                                { backgroundColor: theme.surfaceMuted },
-                              ]}
-                            >
-                              {sub.cover?.url ? (
-                                <Image
-                                  source={{ uri: sub.cover.url }}
-                                  style={styles.childImg}
-                                  contentFit="cover"
-                                />
-                              ) : (
-                                <Text style={{ color: theme.primary, fontWeight: '700' }}>
-                                  {sub.name.slice(0, 2).toUpperCase()}
-                                </Text>
-                              )}
-                            </View>
-                            <Text
-                              style={[styles.childName, { color: theme.text }]}
-                              numberOfLines={2}
-                            >
-                              {sub.name}
-                            </Text>
-                          </Pressable>
-                        )}
-                      </View>
-                    </View>
-                  ))
+                    ))}
+                  </View>
                 ) : (
-                  <Text style={{ color: theme.textMuted, fontSize: 13, marginTop: 12 }}>
-                    {t("Browse all products")}
-                  </Text>
+                  <Pressable onPress={() => browse(active, sub)} style={[styles.subRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                    <View style={[styles.subImage, { backgroundColor: theme.surfaceMuted }]}>
+                      {sub.cover?.url ? <Image source={{ uri: sub.cover.url }} contentFit="cover" style={StyleSheet.absoluteFill} /> : <LayoutGrid size={21} color={theme.primary} />}
+                    </View>
+                    <Text style={[styles.subRowText, { color: theme.text }]}>{sub.name}</Text><Arrow size={18} color={theme.primary} />
+                  </Pressable>
                 )}
-              </>
-            )}
+              </View>
+            ))}
           </ScrollView>
-        </View>
+        </>
       )}
     </SafeAreaView>
   );
@@ -261,59 +124,29 @@ export default function CategoriesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  splitContainer: { flex: 1, flexDirection: 'row' },
-  leftRail: { width: 102, borderRightWidth: 1 },
-  railItem: {
-    paddingVertical: 16,
-    paddingHorizontal: 10,
-    borderLeftWidth: 4,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  railText: { fontSize: 12, lineHeight: 16 },
-  rightPane: { flex: 1 },
-  rightContent: { padding: 14, paddingBottom: 32 },
-  allCatBanner: {
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  catTitle: { fontSize: 16, fontWeight: '700' },
-  catSub: { fontSize: 12, fontWeight: '600', marginTop: 2 },
-  subSection: { marginBottom: 18 },
-  subHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  subTitle: { fontSize: 14, fontWeight: '700' },
-  seeAll: { fontSize: 12, fontWeight: '600' },
-  childGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  childCard: {
-    width: '47%',
-    padding: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    alignItems: 'center',
-    gap: 8,
-  },
-  childImgWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  childImg: { width: '100%', height: '100%' },
-  childName: { fontSize: 12, fontWeight: '600', textAlign: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 20 },
+  retry: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 9 },
+  selector: { borderBottomWidth: StyleSheet.hairlineWidth },
+  selectorContent: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
+  pill: { borderRadius: 22, minHeight: 40, justifyContent: 'center', paddingHorizontal: 15 },
+  pillText: { fontSize: 13, fontWeight: '700' },
+  content: { padding: 16, paddingBottom: 32 },
+  hero: { minHeight: 162, borderRadius: 14, overflow: 'hidden', justifyContent: 'flex-end' },
+  heroShade: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0, 35, 33, 0.6)' },
+  heroCopy: { padding: 18, alignItems: 'flex-start', gap: 5 },
+  heroEyebrow: { color: '#e5cda4', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
+  heroTitle: { color: '#fff', fontSize: 23, lineHeight: 33, fontWeight: '800' },
+  heroAction: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 4 },
+  heroActionText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  section: { marginTop: 24 },
+  sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 },
+  sectionTitle: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  sectionLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { width: '31%', flexGrow: 0, gap: 7 },
+  tileImage: { aspectRatio: 1, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  tileLabel: { fontSize: 12, fontWeight: '600', lineHeight: 18 },
+  subRow: { borderWidth: 1, borderRadius: 10, flexDirection: 'row', alignItems: 'center', padding: 9, gap: 12 },
+  subImage: { width: 52, height: 52, borderRadius: 7, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  subRowText: { flex: 1, fontSize: 14, fontWeight: '600' },
 });
