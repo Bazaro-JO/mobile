@@ -1,7 +1,11 @@
+import { LanguageSwitch } from '../../src/components/LanguageSwitch';
+import { useMoney } from '../../src/i18n/useMoney';
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { ArrowLeft, Banknote, CheckCircle2, CreditCard, Wallet } from 'lucide-react-native';
-import React, { useState } from 'react';
+import { ArrowLeft, Banknote } from 'lucide-react-native';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -9,7 +13,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -19,46 +22,50 @@ import { useAuthStore } from '../../src/store/useAuthStore';
 import { getCartTotals, useCartStore } from '../../src/store/useCartStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatMoney } from '../../src/utils/currency';
-
-type PaymentMethod = 'COD' | 'Stripe' | 'PayPal';
 
 export default function CheckoutScreen() {
   const theme = useTheme();
+  const t = useCopy();
+  const formatMoney = useMoney();
   const user = useAuthStore((s) => s.user);
   const { currency, rate, savedAddresses, saveAddress } = useSettingsStore();
   const { items, couponCode, couponDiscount, couponType, clearCart } = useCartStore();
   const { subtotal, itemCount, discountAmount, shipping, total } = getCartTotals(
     items,
     couponDiscount,
-    couponType
+    couponType,
   );
 
   const defaultAddr = savedAddresses[0];
-  const [firstName, setFirstName] = useState(
-    defaultAddr?.firstName || user?.firstName || ''
-  );
-  const [lastName, setLastName] = useState(
-    defaultAddr?.lastName || user?.lastName || ''
-  );
+  const [firstName, setFirstName] = useState(defaultAddr?.firstName || user?.firstName || '');
+  const [lastName, setLastName] = useState(defaultAddr?.lastName || user?.lastName || '');
   const [email, setEmail] = useState(defaultAddr?.email || user?.email || '');
   const [phone, setPhone] = useState(defaultAddr?.phone || user?.phone || '');
   const [address, setAddress] = useState(defaultAddr?.address || '');
   const [city, setCity] = useState(defaultAddr?.city || 'Amman');
   const [country, setCountry] = useState(defaultAddr?.country || 'Jordan');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
+  const pending = useRef(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handlePlaceOrder = async () => {
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !address.trim() || !city.trim()) {
-      Alert.alert('Missing Details', 'Please fill in all required shipping fields.');
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !address.trim() ||
+      !city.trim()
+    ) {
+      Alert.alert(t('Missing Details'), t('Please fill in all required shipping fields.'));
       return;
     }
     if (items.length === 0) {
-      Alert.alert('Empty Cart', 'Add items to your cart before checking out.');
+      Alert.alert(t('Empty Cart'), t('Add items to your cart before checking out.'));
       return;
     }
 
+    if (pending.current) return;
+    pending.current = true;
     setSubmitting(true);
     try {
       saveAddress({
@@ -72,15 +79,6 @@ export default function CheckoutScreen() {
         city: city.trim(),
         country: country.trim(),
       });
-
-      let paymentId: string | undefined;
-      if (paymentMethod === 'Stripe') {
-        const intent = await checkoutApi.createPaymentIntent({
-          amount: total,
-          currency,
-        });
-        paymentId = intent.client_secret;
-      }
 
       const res = await checkoutApi.createOrder({
         items: items.map((i) => ({
@@ -102,8 +100,7 @@ export default function CheckoutScreen() {
         },
         currency,
         conversionRate: rate,
-        paymentMethod,
-        paymentId,
+        paymentMethod: 'COD',
         couponCode: couponCode || undefined,
         totalItems: itemCount,
         shipping,
@@ -111,43 +108,24 @@ export default function CheckoutScreen() {
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       clearCart();
-      Alert.alert(
-        'Order Confirmed!',
-        `Order #${res.orderNo || res.orderId} has been placed.`,
-        [
-          {
-            text: 'View Order',
-            onPress: () => router.replace(`/orders/${res.orderId}`),
-          },
-          {
-            text: 'Continue Shopping',
-            onPress: () => router.replace('/(tabs)'),
-          },
-        ]
-      );
+      router.replace({ pathname: '/orders/[id]', params: { id: res.orderId, confirmed: '1' } });
     } catch (err: any) {
-      Alert.alert('Checkout Failed', err?.message || 'Unable to place order.');
+      Alert.alert(t('Checkout Failed'), err?.message || t('Unable to place order.'));
     } finally {
+      pending.current = false;
       setSubmitting(false);
     }
   };
 
-  const methods: Array<{ key: PaymentMethod; label: string; sub: string; icon: any }> = [
-    { key: 'COD', label: 'Cash on Delivery', sub: 'Pay in JOD upon arrival', icon: Banknote },
-    { key: 'Stripe', label: 'Credit / Debit Card', sub: 'Secured by Stripe', icon: CreditCard },
-    { key: 'PayPal', label: 'PayPal', sub: 'Pay with PayPal account', icon: Wallet },
-  ];
-
   return (
-    <SafeAreaView
-      edges={['top']}
-      style={[styles.safe, { backgroundColor: theme.background }]}
-    >
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: theme.background }]}>
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <Pressable onPress={() => router.back()} hitSlop={8}>
           <ArrowLeft size={22} color={theme.text} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>Checkout</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>{t('Checkout')}</Text>
+        <View style={{ flex: 1 }} />
+        <LanguageSwitch />
       </View>
 
       <KeyboardAvoidingView
@@ -155,104 +133,107 @@ export default function CheckoutScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.scroll}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            Shipping Address
-          </Text>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('Shipping Address')}</Text>
 
           <View style={styles.row2}>
             <TextInput
               value={firstName}
               onChangeText={setFirstName}
-              placeholder="First Name *"
+              placeholder={t('First Name *')}
               placeholderTextColor={theme.textMuted}
-              style={[styles.input, styles.half, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+              style={[
+                styles.input,
+                styles.half,
+                { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+              ]}
             />
             <TextInput
               value={lastName}
               onChangeText={setLastName}
-              placeholder="Last Name *"
+              placeholder={t('Last Name *')}
               placeholderTextColor={theme.textMuted}
-              style={[styles.input, styles.half, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+              style={[
+                styles.input,
+                styles.half,
+                { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+              ]}
             />
           </View>
 
           <TextInput
             value={email}
             onChangeText={setEmail}
-            placeholder="Email *"
+            placeholder={t('Email *')}
             keyboardType="email-address"
             autoCapitalize="none"
             placeholderTextColor={theme.textMuted}
-            style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+            style={[
+              styles.input,
+              { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+            ]}
           />
 
           <TextInput
             value={phone}
             onChangeText={setPhone}
-            placeholder="Phone (e.g. +96279...) *"
+            placeholder={t('Phone (e.g. +96279...) *')}
             keyboardType="phone-pad"
             placeholderTextColor={theme.textMuted}
-            style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+            style={[
+              styles.input,
+              { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+            ]}
           />
 
           <TextInput
             value={address}
             onChangeText={setAddress}
-            placeholder="Street Address, Building, Apt *"
+            placeholder={t('Street Address, Building, Apt *')}
             placeholderTextColor={theme.textMuted}
-            style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+            style={[
+              styles.input,
+              { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+            ]}
           />
 
           <View style={styles.row2}>
             <TextInput
               value={city}
               onChangeText={setCity}
-              placeholder="City *"
+              placeholder={t('City *')}
               placeholderTextColor={theme.textMuted}
-              style={[styles.input, styles.half, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+              style={[
+                styles.input,
+                styles.half,
+                { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+              ]}
             />
             <TextInput
               value={country}
               onChangeText={setCountry}
-              placeholder="Country *"
+              placeholder={t('Country *')}
               placeholderTextColor={theme.textMuted}
-              style={[styles.input, styles.half, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+              style={[
+                styles.input,
+                styles.half,
+                { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+              ]}
             />
           </View>
 
           <Text style={[styles.sectionTitle, { color: theme.text, marginTop: 8 }]}>
-            Payment Method
+            {t('Payment Method')}
           </Text>
 
-          {methods.map((m) => {
-            const active = paymentMethod === m.key;
-            const Icon = m.icon;
-            return (
-              <Pressable
-                key={m.key}
-                onPress={() => setPaymentMethod(m.key)}
-                style={[
-                  styles.methodCard,
-                  {
-                    backgroundColor: theme.surface,
-                    borderColor: active ? theme.primary : theme.border,
-                  },
-                ]}
-              >
-                <Icon size={20} color={active ? theme.primary : theme.textMuted} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.methodLabel, { color: theme.text }]}>
-                    {m.label}
-                  </Text>
-                  <Text style={[styles.methodSub, { color: theme.textMuted }]}>
-                    {m.sub}
-                  </Text>
-                </View>
-                {active && <CheckCircle2 size={20} color={theme.primary} />}
-              </Pressable>
-            );
-          })}
-
+          <View
+            style={[
+              styles.methodCard,
+              { borderColor: theme.primary, backgroundColor: theme.surface },
+            ]}
+          >
+            <Banknote color={theme.primary} />
+            <Text style={{ color: theme.text }}>{t('Cash on Delivery')}</Text>
+          </View>
           {/* Order Summary */}
           <View
             style={[
@@ -261,27 +242,29 @@ export default function CheckoutScreen() {
             ]}
           >
             <View style={styles.sumRow}>
-              <Text style={{ color: theme.textMuted }}>Items ({itemCount})</Text>
+              <Text style={{ color: theme.textMuted }}>
+                {t('Items')} ({itemCount})
+              </Text>
               <Text style={{ color: theme.text, fontWeight: '700' }}>
                 {formatMoney(subtotal, currency, rate)}
               </Text>
             </View>
             {discountAmount > 0 && (
               <View style={styles.sumRow}>
-                <Text style={{ color: theme.success }}>Discount</Text>
+                <Text style={{ color: theme.success }}>{t('Discount')}</Text>
                 <Text style={{ color: theme.success, fontWeight: '700' }}>
                   -{formatMoney(discountAmount, currency, rate)}
                 </Text>
               </View>
             )}
             <View style={styles.sumRow}>
-              <Text style={{ color: theme.textMuted }}>Delivery</Text>
+              <Text style={{ color: theme.textMuted }}>{t('Delivery')}</Text>
               <Text style={{ color: theme.text, fontWeight: '700' }}>
-                {shipping === 0 ? 'FREE' : formatMoney(shipping, currency, rate)}
+                {shipping === 0 ? t('FREE') : formatMoney(shipping, currency, rate)}
               </Text>
             </View>
             <View style={[styles.sumTotalRow, { borderTopColor: theme.border }]}>
-              <Text style={[styles.totalLabel, { color: theme.text }]}>Total</Text>
+              <Text style={[styles.totalLabel, { color: theme.text }]}>{t('Total')}</Text>
               <Text style={[styles.totalVal, { color: theme.primary }]}>
                 {formatMoney(total, currency, rate)}
               </Text>
@@ -291,10 +274,7 @@ export default function CheckoutScreen() {
       </KeyboardAvoidingView>
 
       <View
-        style={[
-          styles.bottomBar,
-          { backgroundColor: theme.surface, borderTopColor: theme.border },
-        ]}
+        style={[styles.bottomBar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}
       >
         <Pressable
           onPress={handlePlaceOrder}
@@ -306,8 +286,8 @@ export default function CheckoutScreen() {
         >
           <Text style={styles.placeBtnText}>
             {submitting
-              ? 'Placing Order...'
-              : `Place Order · ${formatMoney(total, currency, rate)}`}
+              ? t('Placing Order...')
+              : `${t('Place order')} · ${formatMoney(total, currency, rate)}`}
           </Text>
         </Pressable>
       </View>
@@ -329,7 +309,7 @@ const styles = StyleSheet.create({
   scroll: { padding: 16, gap: 10, paddingBottom: 100 },
   sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 4 },
   row2: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1 },
+  half: { flex: 1, minWidth: 0 },
   input: {
     borderWidth: 1,
     borderRadius: 12,

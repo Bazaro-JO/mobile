@@ -1,3 +1,5 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import React, { useState } from 'react';
@@ -8,7 +10,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -19,6 +20,7 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function SignUpScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const setSession = useAuthStore((s) => s.setSession);
 
   const [firstName, setFirstName] = useState('');
@@ -31,7 +33,7 @@ export default function SignUpScreen() {
 
   const handleSignUp = async () => {
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !password) {
-      Alert.alert('Missing Fields', 'Please complete all required fields.');
+      Alert.alert(t("Missing Fields"), t("Please complete all required fields."));
       return;
     }
     setLoading(true);
@@ -50,7 +52,7 @@ export default function SignUpScreen() {
         params: { email: email.trim() },
       });
     } catch (err: any) {
-      Alert.alert('Sign Up Failed', err?.message || 'Unable to create account.');
+      Alert.alert(t("Sign Up Failed"), err?.message || t("Unable to create account."));
     } finally {
       setLoading(false);
     }
@@ -67,24 +69,22 @@ export default function SignUpScreen() {
             <X size={24} color={theme.text} />
           </Pressable>
 
-          <Text style={[styles.title, { color: theme.text }]}>Create Account</Text>
-          <Text style={[styles.sub, { color: theme.textMuted }]}>
-            Join Bazaro-JO for fast delivery across Jordan.
-          </Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t("Create Account")}</Text>
+          <Text style={[styles.sub, { color: theme.textMuted }]}>{t("Join Bazaro-JO for fast delivery across Jordan.")}</Text>
 
           <View style={styles.form}>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TextInput
                 value={firstName}
                 onChangeText={setFirstName}
-                placeholder="First Name"
+                placeholder={t("First Name")}
                 placeholderTextColor={theme.textMuted}
                 style={[styles.input, { flex: 1, backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
               />
               <TextInput
                 value={lastName}
                 onChangeText={setLastName}
-                placeholder="Last Name"
+                placeholder={t("Last Name")}
                 placeholderTextColor={theme.textMuted}
                 style={[styles.input, { flex: 1, backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
               />
@@ -93,7 +93,7 @@ export default function SignUpScreen() {
             <TextInput
               value={email}
               onChangeText={setEmail}
-              placeholder="Email address"
+              placeholder={t("Email address")}
               keyboardType="email-address"
               autoCapitalize="none"
               placeholderTextColor={theme.textMuted}
@@ -103,7 +103,7 @@ export default function SignUpScreen() {
             <TextInput
               value={phone}
               onChangeText={setPhone}
-              placeholder="Phone (+96279...)"
+              placeholder={t("Phone (+96279...)")}
               keyboardType="phone-pad"
               placeholderTextColor={theme.textMuted}
               style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
@@ -112,7 +112,7 @@ export default function SignUpScreen() {
             <TextInput
               value={password}
               onChangeText={setPassword}
-              placeholder="Password (min 8 chars)"
+              placeholder={t("Password (min 8 chars)")}
               secureTextEntry
               placeholderTextColor={theme.textMuted}
               style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
@@ -156,19 +156,17 @@ export default function SignUpScreen() {
               ]}
             >
               <Text style={styles.submitText}>
-                {loading ? 'Creating account...' : 'Create Account'}
+                {loading ? t("Creating account...") : t("Create Account")}
               </Text>
             </Pressable>
           </View>
 
           <View style={styles.footer}>
             <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-              Already have an account?{' '}
+              {t("Already have an account?")}{' '}
             </Text>
             <Pressable onPress={() => router.replace('/(auth)/sign-in')}>
-              <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>
-                Sign In
-              </Text>
+              <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>{t("Sign In")}</Text>
             </Pressable>
           </View>
         </ScrollView>

@@ -1,3 +1,6 @@
+import { useMoney } from '../../src/i18n/useMoney';
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,17 +11,17 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { userApi } from '../../src/api/endpoints';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatMoney } from '../../src/utils/currency';
 
 export default function OrderDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, confirmed } = useLocalSearchParams<{ id: string; confirmed?: string }>();
   const theme = useTheme();
+  const t = useCopy();
+  const formatMoney = useMoney();
 
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', id],
@@ -44,7 +47,7 @@ export default function OrderDetailScreen() {
           <ArrowLeft size={22} color={theme.text} />
         </Pressable>
         <Text style={[styles.headerTitle, { color: theme.text }]}>
-          Order #{order.orderNo}
+          {confirmed === '1' ? t('Order Confirmed!') : t('Order')} #{order.orderNo}
         </Text>
       </View>
 
@@ -55,7 +58,7 @@ export default function OrderDetailScreen() {
             { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <Text style={[styles.label, { color: theme.textMuted }]}>Status</Text>
+          <Text style={[styles.label, { color: theme.textMuted }]}>{t("Status")}</Text>
           <Text style={[styles.statusBig, { color: theme.primary }]}>
             {order.status?.toUpperCase()}
           </Text>
@@ -64,7 +67,7 @@ export default function OrderDetailScreen() {
           </Text>
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>Items</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t("Items")}</Text>
         {(order.items || []).map((item, idx) => (
           <View
             key={item._id || idx}
@@ -103,9 +106,7 @@ export default function OrderDetailScreen() {
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 4 }]}>
-              Delivery Address
-            </Text>
+            <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 4 }]}>{t("Delivery Address")}</Text>
             <Text style={{ color: theme.text, fontSize: 13, fontWeight: '600' }}>
               {order.user.firstName} {order.user.lastName}
             </Text>
@@ -125,21 +126,19 @@ export default function OrderDetailScreen() {
           ]}
         >
           <View style={styles.sumRow}>
-            <Text style={{ color: theme.textMuted }}>Subtotal</Text>
+            <Text style={{ color: theme.textMuted }}>{t("Subtotal")}</Text>
             <Text style={{ color: theme.text, fontWeight: '700' }}>
               {formatMoney(order.subTotal, order.currency || 'JOD', 1)}
             </Text>
           </View>
           <View style={styles.sumRow}>
-            <Text style={{ color: theme.textMuted }}>Shipping</Text>
+            <Text style={{ color: theme.textMuted }}>{t("Shipping")}</Text>
             <Text style={{ color: theme.text, fontWeight: '700' }}>
               {formatMoney(order.shipping, order.currency || 'JOD', 1)}
             </Text>
           </View>
           <View style={styles.sumRow}>
-            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>
-              Total
-            </Text>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>{t("Total")}</Text>
             <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 16 }}>
               {formatMoney(order.total, order.currency || 'JOD', 1)}
             </Text>

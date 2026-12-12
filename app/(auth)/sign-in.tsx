@@ -1,3 +1,5 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import React, { useState } from 'react';
@@ -7,7 +9,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -18,6 +19,7 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function SignInScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const setSession = useAuthStore((s) => s.setSession);
 
   const [email, setEmail] = useState('');
@@ -26,7 +28,7 @@ export default function SignInScreen() {
 
   const handleSignIn = async () => {
     if (!email.trim() || !password) {
-      Alert.alert('Missing Credentials', 'Enter your email and password.');
+      Alert.alert(t("Missing Credentials"), t("Enter your email and password."));
       return;
     }
     setLoading(true);
@@ -39,7 +41,7 @@ export default function SignInScreen() {
       await setSession(res.token, res.user);
       router.back();
     } catch (err: any) {
-      Alert.alert('Sign In Failed', err?.message || 'Invalid email or password.');
+      Alert.alert(t("Sign In Failed"), err?.message || t("Invalid email or password."));
     } finally {
       setLoading(false);
     }
@@ -62,16 +64,14 @@ export default function SignInScreen() {
           <Text style={[styles.countryTag, { color: theme.secondary }]}>JO</Text>
         </View>
 
-        <Text style={[styles.title, { color: theme.text }]}>Welcome back</Text>
-        <Text style={[styles.sub, { color: theme.textMuted }]}>
-          Sign in to track orders, sync your wishlist, and checkout faster.
-        </Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t("Welcome back")}</Text>
+        <Text style={[styles.sub, { color: theme.textMuted }]}>{t("Sign in to track orders, sync your wishlist, and checkout faster.")}</Text>
 
         <View style={styles.form}>
           <TextInput
             value={email}
             onChangeText={setEmail}
-            placeholder="Email address"
+            placeholder={t("Email address")}
             keyboardType="email-address"
             autoCapitalize="none"
             placeholderTextColor={theme.textMuted}
@@ -87,7 +87,7 @@ export default function SignInScreen() {
           <TextInput
             value={password}
             onChangeText={setPassword}
-            placeholder="Password"
+            placeholder={t("Password")}
             secureTextEntry
             placeholderTextColor={theme.textMuted}
             style={[
@@ -104,9 +104,7 @@ export default function SignInScreen() {
             onPress={() => router.push('/(auth)/forgot-password')}
             style={{ alignSelf: 'flex-end' }}
           >
-            <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '600' }}>
-              Forgot password?
-            </Text>
+            <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '600' }}>{t("Forgot password?")}</Text>
           </Pressable>
 
           <Pressable
@@ -118,19 +116,17 @@ export default function SignInScreen() {
             ]}
           >
             <Text style={styles.submitText}>
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? t("Signing in...") : t("Sign In")}
             </Text>
           </Pressable>
         </View>
 
         <View style={styles.footer}>
           <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-            New to Bazaro-JO?{' '}
+            {t("New to Bazaro-JO?")}{' '}
           </Text>
           <Pressable onPress={() => router.replace('/(auth)/sign-up')}>
-            <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>
-              Create Account
-            </Text>
+            <Text style={{ color: theme.primary, fontSize: 13, fontWeight: '700' }}>{t("Create Account")}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

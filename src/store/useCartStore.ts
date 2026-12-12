@@ -40,6 +40,7 @@ export const useCartStore = create<CartState>()(
       couponType: null,
 
       addItem: (incoming) => {
+        if (incoming.stock <= 0 || incoming.quantity <= 0) return;
         const key = `${incoming.pid}:${incoming.variantId || 'default'}`;
         const existing = get().items.find((i) => i.key === key);
         if (existing) {
@@ -47,14 +48,15 @@ export const useCartStore = create<CartState>()(
             items: get().items.map((i) =>
               i.key === key
                 ? {
-                    ...i,
-                    quantity: Math.min(i.quantity + incoming.quantity, Math.max(1, i.stock)),
+                    ...incoming,
+                    key,
+                    quantity: Math.min(i.quantity + incoming.quantity, incoming.stock),
                   }
                 : i
             ),
           });
         } else {
-          set({ items: [...get().items, { ...incoming, key }] });
+          set({ items: [...get().items, { ...incoming, key, quantity: Math.min(incoming.quantity, incoming.stock) }] });
         }
       },
 

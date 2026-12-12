@@ -1,5 +1,6 @@
+import { MarketText as Text } from './MarketText';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../theme/useTheme';
 
 interface Props {

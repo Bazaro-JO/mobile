@@ -1,10 +1,11 @@
+import { MarketText as Text } from '../../src/components/MarketText';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, BadgeCheck, Star } from 'lucide-react-native';
+import { ArrowLeft, Star } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { catalogApi, shopApi } from '../../src/api/endpoints';
 import { ProductCard } from '../../src/components/ProductCard';
@@ -75,18 +76,18 @@ export default function ShopDetailScreen() {
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <Text style={[styles.shopName, { color: theme.text }]}>{shopName}</Text>
-                  <BadgeCheck size={16} color={theme.primary} />
+
                 </View>
                 <Text style={[styles.shopDesc, { color: theme.textMuted }]} numberOfLines={2}>
-                  {shop?.description || 'Verified vendor on Bazaro-JO'}
+                  {shop?.description}
                 </Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              {shop?.rating != null && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Star size={14} color={theme.secondary} fill={theme.secondary} />
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>
-                  {(shop?.rating ?? 4.8).toFixed(1)}
+                  {shop.rating.toFixed(1)}
                 </Text>
-              </View>
+              </View>}
             </View>
           }
           renderItem={({ item, index }) => (

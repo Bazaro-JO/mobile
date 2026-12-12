@@ -1,16 +1,19 @@
+import { useMoney } from '../i18n/useMoney';
+import { MarketText as Text } from './MarketText';
+import { useCopy } from '../i18n/useCopy';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Heart, Plus, Star } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { userApi } from '../api/endpoints';
 import type { Product } from '../api/types';
 import { useAuthStore } from '../store/useAuthStore';
 import { useCartStore } from '../store/useCartStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useTheme } from '../theme/useTheme';
-import { calcDiscountPercent, formatMoney } from '../utils/currency';
+import { calcDiscountPercent } from '../utils/currency';
 
 interface Props {
   product: Product;
@@ -19,6 +22,8 @@ interface Props {
 
 export function ProductCard({ product, width }: Props) {
   const theme = useTheme();
+  const t = useCopy();
+  const formatMoney = useMoney();
   const currency = useSettingsStore((s) => s.currency);
   const rate = useSettingsStore((s) => s.rate);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -49,6 +54,11 @@ export function ProductCard({ product, width }: Props) {
   };
 
   const handleQuickAdd = () => {
+    if (product.type === 'variable' || product.stockQuantity == null) {
+      router.push(`/product/${product.slug}`);
+      return;
+    }
+    if (product.stockQuantity <= 0) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     addItem({
       pid: product._id,
@@ -60,7 +70,7 @@ export function ProductCard({ product, width }: Props) {
       price: product.price,
       salePrice: product.salePrice,
       quantity: 1,
-      stock: product.stockQuantity ?? 99,
+      stock: product.stockQuantity,
     });
   };
 
@@ -87,7 +97,7 @@ export function ProductCard({ product, width }: Props) {
           />
         ) : (
           <View style={styles.placeholder}>
-            <Text style={{ color: theme.textMuted, fontSize: 12 }}>No Image</Text>
+            <Text style={{ color: theme.textMuted, fontSize: 12 }}>{t("No Image")}</Text>
           </View>
         )}
 
@@ -119,12 +129,12 @@ export function ProductCard({ product, width }: Props) {
         </Text>
 
         <View style={styles.metaRow}>
-          <View style={styles.ratingWrap}>
+          {product.averageRating != null && product.averageRating > 0 && <View style={styles.ratingWrap}>
             <Star size={12} color={theme.secondary} fill={theme.secondary} />
             <Text style={[styles.ratingText, { color: theme.textMuted }]}>
-              {(product.averageRating ?? 4.8).toFixed(1)}
+              {product.averageRating.toFixed(1)}
             </Text>
-          </View>
+          </View>}
           {product.colors && product.colors.length > 0 && (
             <View style={styles.swatches}>
               {product.colors.slice(0, 3).map((c, idx) => (
@@ -150,6 +160,8 @@ export function ProductCard({ product, width }: Props) {
           </View>
 
           <Pressable
+            accessibilityLabel={product.type === 'variable' ? t("Select option") : t("Add to basket")}
+            disabled={product.stockQuantity === 0 && product.type !== 'variable'}
             onPress={handleQuickAdd}
             hitSlop={6}
             style={({ pressed }) => [

@@ -1,3 +1,6 @@
+import { LanguageSwitch } from '../../src/components/LanguageSwitch';
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import {
@@ -11,7 +14,7 @@ import {
   User as UserIcon,
 } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { settingsApi } from '../../src/api/endpoints';
 import { useAuthStore } from '../../src/store/useAuthStore';
@@ -20,8 +23,9 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function AccountScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const { user, isAuthenticated, signOut, wishlistIds } = useAuthStore();
-  const { themeMode, setThemeMode, currency, setCurrency } = useSettingsStore();
+  const { direction, themeMode, setThemeMode, currency, setCurrency } = useSettingsStore();
 
   const { data: currencies = [] } = useQuery({
     queryKey: ['currencies'],
@@ -47,7 +51,7 @@ export default function AccountScreen() {
       style={[styles.safe, { backgroundColor: theme.background }]}
     >
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={[styles.pageTitle, { color: theme.text }]}>Account</Text>
+        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><Text style={[styles.pageTitle, { color: theme.text }]}>{t("Account")}</Text><LanguageSwitch/></View>
 
         {/* Profile / Sign In Card */}
         <View
@@ -78,18 +82,14 @@ export default function AccountScreen() {
                 <UserIcon size={24} color={theme.primary} />
               </View>
               <View style={styles.profileInfo}>
-                <Text style={[styles.userName, { color: theme.text }]}>
-                  Welcome to Bazaro-JO
-                </Text>
-                <Text style={[styles.userEmail, { color: theme.textMuted }]}>
-                  Sign in to track orders & sync your wishlist
-                </Text>
+                <Text style={[styles.userName, { color: theme.text }]}>{t("Welcome to Bazaro-JO")}</Text>
+                <Text style={[styles.userEmail, { color: theme.textMuted }]}>{t("Sign in to track orders & sync your wishlist")}</Text>
               </View>
               <Pressable
                 onPress={() => router.push('/(auth)/sign-in')}
                 style={[styles.signInBtn, { backgroundColor: theme.primary }]}
               >
-                <Text style={styles.signInText}>Sign In</Text>
+                <Text style={styles.signInText}>{t("Sign In")}</Text>
               </Pressable>
             </View>
           )}
@@ -113,10 +113,8 @@ export default function AccountScreen() {
             <View style={styles.menuLeft}>
               <Package size={19} color={theme.primary} />
               <View>
-                <Text style={[styles.menuLabel, { color: theme.text }]}>My Orders</Text>
-                <Text style={[styles.menuSub, { color: theme.textMuted }]}>
-                  Track shipments & order history
-                </Text>
+                <Text style={[styles.menuLabel, { color: theme.text }]}>{t("My Orders")}</Text>
+                <Text style={[styles.menuSub, { color: theme.textMuted }]}>{t("Track shipments & order history")}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={theme.textMuted} />
@@ -133,9 +131,9 @@ export default function AccountScreen() {
             <View style={styles.menuLeft}>
               <Heart size={19} color={theme.danger} />
               <View>
-                <Text style={[styles.menuLabel, { color: theme.text }]}>Wishlist</Text>
+                <Text style={[styles.menuLabel, { color: theme.text }]}>{t("Wishlist")}</Text>
                 <Text style={[styles.menuSub, { color: theme.textMuted }]}>
-                  {wishlistIds.length} saved items
+                  {wishlistIds.length} {direction === 'rtl' ? 'منتجات محفوظة' : 'saved items'}
                 </Text>
               </View>
             </View>
@@ -161,9 +159,9 @@ export default function AccountScreen() {
                 <Sun size={19} color={theme.secondary} />
               )}
               <View>
-                <Text style={[styles.menuLabel, { color: theme.text }]}>Appearance</Text>
+                <Text style={[styles.menuLabel, { color: theme.text }]}>{t("Appearance")}</Text>
                 <Text style={[styles.menuSub, { color: theme.textMuted }]}>
-                  Mode: {themeMode.toUpperCase()} (tap to switch)
+                  {direction === 'rtl' ? ({system:'حسب الجهاز',dark:'داكن',light:'فاتح'})[themeMode] : themeMode.toUpperCase()}
                 </Text>
               </View>
             </View>
@@ -174,9 +172,9 @@ export default function AccountScreen() {
             <View style={styles.menuLeft}>
               <Coins size={19} color={theme.primary} />
               <View>
-                <Text style={[styles.menuLabel, { color: theme.text }]}>Currency</Text>
+                <Text style={[styles.menuLabel, { color: theme.text }]}>{t("Currency")}</Text>
                 <Text style={[styles.menuSub, { color: theme.textMuted }]}>
-                  Active: {currency} (tap to switch)
+                  {currency}
                 </Text>
               </View>
             </View>
@@ -193,7 +191,7 @@ export default function AccountScreen() {
             ]}
           >
             <LogOut size={18} color={theme.danger} />
-            <Text style={[styles.logoutText, { color: theme.danger }]}>Sign Out</Text>
+            <Text style={[styles.logoutText, { color: theme.danger }]}>{t("Sign Out")}</Text>
           </Pressable>
         )}
       </ScrollView>

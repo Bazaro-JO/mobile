@@ -1,9 +1,11 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { ArrowLeft, Heart } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { userApi } from '../../src/api/endpoints';
 import { EmptyState } from '../../src/components/EmptyState';
@@ -12,6 +14,7 @@ import { useTheme } from '../../src/theme/useTheme';
 
 export default function WishlistScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const { data: items = [], isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['wishlist'],
     queryFn: userApi.getWishlist,
@@ -26,7 +29,7 @@ export default function WishlistScreen() {
         <Pressable onPress={() => router.back()} hitSlop={8}>
           <ArrowLeft size={22} color={theme.text} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>Wishlist</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>{t("Wishlist")}</Text>
       </View>
 
       {isLoading ? (
@@ -35,10 +38,10 @@ export default function WishlistScreen() {
         </View>
       ) : items.length === 0 ? (
         <EmptyState
-          title="Your wishlist is empty"
-          description="Tap the heart icon on any product to save it here."
+          title={t("Your wishlist is empty")}
+          description={t("Tap the heart icon on any product to save it here.")}
           icon={<Heart size={38} color={theme.danger} />}
-          actionLabel="Explore Products"
+          actionLabel={t("Explore Products")}
           onAction={() => router.replace('/(tabs)')}
         />
       ) : (

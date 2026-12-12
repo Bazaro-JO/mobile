@@ -1,3 +1,6 @@
+import { useMoney } from '../../src/i18n/useMoney';
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
@@ -5,21 +8,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import {
   ArrowLeft,
   Heart,
-  RotateCcw,
-  ShieldCheck,
-  ShoppingBag,
+
+
+  ShoppingBasket,
   Star,
   Store,
-  Truck,
+
 } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -31,13 +33,15 @@ import { useAuthStore } from '../../src/store/useAuthStore';
 import { getCartTotals, useCartStore } from '../../src/store/useCartStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useTheme } from '../../src/theme/useTheme';
-import { calcDiscountPercent, formatMoney } from '../../src/utils/currency';
+import { calcDiscountPercent } from '../../src/utils/currency';
 
 const { width } = Dimensions.get('window');
 
 export default function ProductDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const theme = useTheme();
+  const t = useCopy();
+  const formatMoney = useMoney();
   const currency = useSettingsStore((s) => s.currency);
   const rate = useSettingsStore((s) => s.rate);
 
@@ -57,13 +61,9 @@ export default function ProductDetailScreen() {
 
   const product = detail?.data;
   const variants: ProductVariant[] = product?.variants || [];
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
-
-  useEffect(() => {
-    if (variants.length > 0 && !selectedVariant) {
-      setSelectedVariant(variants[0]);
-    }
-  }, [variants, selectedVariant]);
+  const [variantId, setVariantId] = useState<string>();
+  const selectedVariant = variants.find(v => v._id === variantId) ??
+    variants.find(v => (v.stockQuantity ?? 0) > 0) ?? variants[0];
 
   const { data: related = [] } = useQuery({
     queryKey: ['related-products', product?._id],
@@ -77,6 +77,7 @@ export default function ProductDetailScreen() {
     enabled: Boolean(product?._id),
   });
 
+  if (!isLoading && !product) return <SafeAreaView><Pressable onPress={() => router.back()}><Text>{t("Product unavailable")}</Text></Pressable></SafeAreaView>;
   if (isLoading || !product) {
     return (
       <SafeAreaView style={[styles.center, { backgroundColor: theme.background }]}>
@@ -93,7 +94,7 @@ export default function ProductDetailScreen() {
   const salePrice = selectedVariant?.salePrice ?? product.salePrice;
   const effectivePrice = salePrice && salePrice < basePrice ? salePrice : basePrice;
   const discount = calcDiscountPercent(basePrice, salePrice);
-  const stock = selectedVariant?.stockQuantity ?? product.stockQuantity ?? 99;
+  const stock = product.type === 'variable' ? selectedVariant?.stockQuantity ?? 0 : product.stockQuantity ?? 0;
   const isWishlisted = wishlistIds.includes(product._id);
 
   const handleWishlist = async () => {
@@ -118,7 +119,7 @@ export default function ProductDetailScreen() {
       name: product.name,
       slug: product.slug,
       shopName: product.shop?.name || product.shop?.title || 'Bazaro Store',
-      variantLabel: selectedVariant?.variant || selectedVariant?.name,
+      variantLabel: selectedVariant?.name || selectedVariant?.variant,
       sku: selectedVariant?.sku || product.sku,
       image: gallery?.[0]?.url,
       price: basePrice,
@@ -159,7 +160,7 @@ export default function ProductDetailScreen() {
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ color: theme.textMuted }}>No Image</Text>
+                <Text style={{ color: theme.textMuted }}>{t("No Image")}</Text>
               </View>
             )}
           </ScrollView>
@@ -180,7 +181,7 @@ export default function ProductDetailScreen() {
         <View style={styles.body}>
           {/* Shop & Rating */}
           <View style={styles.topMeta}>
-            {product.shop ? (
+            {product.shop?.slug ? (
               <Pressable
                 onPress={() => router.push(`/shop/${product.shop!.slug}`)}
                 style={[styles.shopPill, { backgroundColor: `${theme.primary}18` }]}
@@ -192,13 +193,13 @@ export default function ProductDetailScreen() {
               </Pressable>
             ) : null}
 
-            <View style={styles.ratingRow}>
+            {(detail?.totalReviews ?? product.totalReviews ?? 0) > 0 && <View style={styles.ratingRow}>
               <Star size={14} color={theme.secondary} fill={theme.secondary} />
               <Text style={[styles.ratingText, { color: theme.text }]}>
-                {(detail?.totalRating || product.averageRating || 4.8).toFixed(1)} (
+                {(detail?.totalRating || product.averageRating || 0).toFixed(1)} (
                 {detail?.totalReviews ?? product.totalReviews ?? 0})
               </Text>
-            </View>
+            </View>}
           </View>
 
           <Text style={[styles.title, { color: theme.text }]}>{product.name}</Text>
@@ -224,9 +225,9 @@ export default function ProductDetailScreen() {
           {variants.length > 0 && (
             <View style={styles.variantSection}>
               <Text style={[styles.sectionLabel, { color: theme.text }]}>
-                Select Option:{' '}
+                {t("Select option:")}{' '}
                 <Text style={{ color: theme.primary }}>
-                  {selectedVariant?.variant || selectedVariant?.name}
+                  {selectedVariant?.name || selectedVariant?.variant}
                 </Text>
               </Text>
               <View style={styles.variantGrid}>
@@ -237,7 +238,7 @@ export default function ProductDetailScreen() {
                       key={v._id}
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setSelectedVariant(v);
+                        setVariantId(v._id);
                       }}
                       style={[
                         styles.variantChip,
@@ -256,7 +257,7 @@ export default function ProductDetailScreen() {
                           },
                         ]}
                       >
-                        {v.variant || v.name}
+                        {v.name || v.variant}
                       </Text>
                     </Pressable>
                   );
@@ -265,33 +266,10 @@ export default function ProductDetailScreen() {
             </View>
           )}
 
-          {/* Trust Badges */}
-          <View
-            style={[
-              styles.trustCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <View style={styles.trustCol}>
-              <Truck size={18} color={theme.primary} />
-              <Text style={[styles.trustLabel, { color: theme.text }]}>Fast Delivery</Text>
-            </View>
-            <View style={styles.trustCol}>
-              <ShieldCheck size={18} color={theme.secondary} />
-              <Text style={[styles.trustLabel, { color: theme.text }]}>COD & Stripe</Text>
-            </View>
-            <View style={styles.trustCol}>
-              <RotateCcw size={18} color={theme.primary} />
-              <Text style={[styles.trustLabel, { color: theme.text }]}>Easy Returns</Text>
-            </View>
-          </View>
-
           {/* Description */}
           {product.description ? (
             <View style={styles.descBox}>
-              <Text style={[styles.sectionLabel, { color: theme.text }]}>
-                Product Details
-              </Text>
+              <Text style={[styles.sectionLabel, { color: theme.text }]}>{t("Product Details")}</Text>
               <Text style={[styles.descText, { color: theme.textMuted }]}>
                 {product.description.replace(/<[^>]+>/g, '')}
               </Text>
@@ -302,7 +280,7 @@ export default function ProductDetailScreen() {
           {(reviewsData?.reviews || []).length > 0 && (
             <View style={styles.descBox}>
               <Text style={[styles.sectionLabel, { color: theme.text }]}>
-                Customer Reviews ({reviewsData?.reviews.length})
+                {t("Customer reviews")} ({reviewsData?.reviews.length})
               </Text>
               {(reviewsData?.reviews || []).slice(0, 3).map((r) => (
                 <View
@@ -332,7 +310,7 @@ export default function ProductDetailScreen() {
         {/* Related Products */}
         {related.length > 0 && (
           <>
-            <SectionHeader title="You May Also Like" />
+            <SectionHeader title={t("You May Also Like")} />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -359,7 +337,7 @@ export default function ProductDetailScreen() {
           onPress={() => router.push('/(tabs)/cart')}
           style={styles.cartIconBtn}
         >
-          <ShoppingBag size={21} color={theme.text} />
+          <ShoppingBasket size={21} color={theme.text} />
           {itemCount > 0 && (
             <View style={[styles.cartBadge, { backgroundColor: theme.danger }]}>
               <Text style={styles.cartBadgeText}>{itemCount}</Text>
@@ -376,7 +354,7 @@ export default function ProductDetailScreen() {
           ]}
         >
           <Text style={styles.ctaText}>
-            {stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
+            {stock <= 0 ? t("Out of Stock") : t("Add to Cart")}
           </Text>
         </Pressable>
 
@@ -388,7 +366,7 @@ export default function ProductDetailScreen() {
             { backgroundColor: stock <= 0 ? theme.textMuted : theme.secondary },
           ]}
         >
-          <Text style={styles.ctaText}>Buy Now</Text>
+          <Text style={styles.ctaText}>{t("Buy Now")}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

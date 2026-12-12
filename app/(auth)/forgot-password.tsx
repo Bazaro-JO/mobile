@@ -1,19 +1,22 @@
+import { MarketText as Text } from '../../src/components/MarketText';
+import { useCopy } from '../../src/i18n/useCopy';
 import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { authApi } from '../../src/api/endpoints';
 import { useTheme } from '../../src/theme/useTheme';
 
 export default function ForgotPasswordScreen() {
   const theme = useTheme();
+  const t = useCopy();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
     if (!email.trim()) {
-      Alert.alert('Email Required', 'Enter your account email address.');
+      Alert.alert(t("Email Required"), t("Enter your account email address."));
       return;
     }
     setLoading(true);
@@ -23,12 +26,12 @@ export default function ForgotPasswordScreen() {
         origin: 'https://bazaro.jo',
       });
       Alert.alert(
-        'Reset Link Sent',
-        'Check your email for password reset instructions.',
-        [{ text: 'OK', onPress: () => router.back() }]
+        t("Reset Link Sent"),
+        t("Check your email for password reset instructions."),
+        [{ text: t("OK"), onPress: () => router.back() }]
       );
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Could not send reset email.');
+      Alert.alert(t("Error"), err?.message || t("Could not send reset email."));
     } finally {
       setLoading(false);
     }
@@ -41,15 +44,13 @@ export default function ForgotPasswordScreen() {
           <ArrowLeft size={22} color={theme.text} />
         </Pressable>
 
-        <Text style={[styles.title, { color: theme.text }]}>Reset Password</Text>
-        <Text style={[styles.sub, { color: theme.textMuted }]}>
-          Enter your email and we will send you a password reset link.
-        </Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t("Reset Password")}</Text>
+        <Text style={[styles.sub, { color: theme.textMuted }]}>{t("Enter your email and we will send you a password reset link.")}</Text>
 
         <TextInput
           value={email}
           onChangeText={setEmail}
-          placeholder="Email address"
+          placeholder={t("Email address")}
           keyboardType="email-address"
           autoCapitalize="none"
           placeholderTextColor={theme.textMuted}
@@ -72,7 +73,7 @@ export default function ForgotPasswordScreen() {
           ]}
         >
           <Text style={styles.btnText}>
-            {loading ? 'Sending...' : 'Send Reset Link'}
+            {loading ? t("Sending...") : t("Send Reset Link")}
           </Text>
         </Pressable>
       </View>

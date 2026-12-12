@@ -14,7 +14,8 @@ import type {
 export const homeApi = {
   getBanners: async (): Promise<HomeBanner[]> => {
     const res = await apiClient.get('/home/home-banners');
-    return unwrapData<HomeBanner[]>(res.data) || [];
+    const data = unwrapData<HomeBanner[] | { slides?: HomeBanner[] }>(res.data);
+    return Array.isArray(data) ? data : data?.slides || [];
   },
   getCategories: async (): Promise<Category[]> => {
     const res = await apiClient.get('/home/categories');
@@ -86,7 +87,8 @@ export const catalogApi = {
   },
   getAllCategories: async (): Promise<Category[]> => {
     const res = await apiClient.get('/all-categories');
-    return unwrapData<Category[]>(res.data) || [];
+    const result = unwrapData<Category[] | { data: Category[] }>(res.data);
+    return Array.isArray(result) ? result : result.data;
   },
   searchProducts: async (payload: {
     query: string;
@@ -184,7 +186,8 @@ export const userApi = {
   },
   getOrderById: async (id: string): Promise<Order> => {
     const res = await apiClient.get(`/orders/${id}`);
-    return unwrapData<Order>(res.data);
+    const value = unwrapData<Order | {data: Order}>(res.data);
+    return 'data' in value ? value.data : value;
   },
   getReviews: async (
     pid: string
@@ -216,14 +219,14 @@ export const checkoutApi = {
     return unwrapData(res.data);
   },
   createOrder: async (payload: {
-    items: Array<{
+    items: {
       pid: string;
       variantId?: string;
       quantity: number;
       sku?: string;
       image?: string;
       subtotal?: number;
-    }>;
+    }[];
     user: {
       firstName: string;
       lastName: string;
